@@ -2,7 +2,7 @@ This is a multi-threaded application to simulate distance vector routing protoco
 
 Config file is used to initialize the network topology on every run. The format for every line in the config file is: 
 
-_IpAddress_ _neighbor_
+_ipAddress_ _neighbor_
 
 Where _neighbor_ has a “yes/no” value which indicates whether the node is a directly connected neighbor or not. The graph config files used are available in graphs config folder.
 
