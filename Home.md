@@ -14,6 +14,7 @@ The nodes within the network use UDP to send update messages. Update message con
 
 
 Following parameters are taken as command line arguments:
+
 1.	config-file : name of the config file, which should be in the same folder from where the program is being invocated
 
 2.	Port number: identifies the port that routing application will use to communicate
