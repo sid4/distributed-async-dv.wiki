@@ -26,7 +26,9 @@ Following parameters are taken as command line arguments:
 5.	update-period: Indicates the default frequency for sending update messages
 
 6.	split-horizon (0 or 1): Boolean variable which indicates whether split horizon is to be used when advertising costs to neighbors
-Invocation format: <config-file> <port-no> <default-ttl> <default-infinity> <update-period> <split-horizon (0 or 1)>
+
+Invocation format: _config-file_ _port-no_ _default-ttl_ _default-infinity_ _update-period_ _split-horizon (0 or 1)_
+
 Example: 
 ./DV config 65528 90 16 30 0
 
