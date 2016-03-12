@@ -1,63 +1,37 @@
-# Graph Data Structure
+This is a multi-threaded application to simulate distance vector routing protocol with Bellman-Ford and split horizon on multiple nodes. Routers send their cost for reaching all nodes within the network to its immediate neighbors. Nodes are actual sub-networks within an organization’s networking infrastructure. 
 
-A standard 2-D integer array is used for representing the graph vertices and edges. To identify which row or column represents which node, a separate data structure is used. It is an array of following
-structure:
-````````````````
-typedef struct {
-//identifies if this node is a neighbour or not
-unsigned char isNeighbour;
-// Flag to check if any msg has been received from the node.
-int msg_recvd;
-//ip of the node
-char *ip;
-} GraphNode;
-````````````````
+Config file is used to initialize the network topology on every run. The format for every line in the config file is: 
 
-For identifying which row/column index correspond to which node in graph, we lookup for the node at that index in the array of GraphNode.
+_IpAddress_ _neighbor_
 
-# Routing Table Data Structure
-Following is the structure for storing routing table.
-````````````````
-typedef struct {
-//desitination of the route
-char *destination;
-//next hop of the route
-char *next_hop;
-//cost for this route
-int cost;
-//ttl for this route
-int ttl;
-//for split horizon-no more used
-char *learnt_from;
-} RouteEntry;
-````````````````
-Again we use the GraphNode array to map the rows and columns with the node.
+Where _neighbor_ has a “yes/no” value which indicates whether the node is a directly connected neighbor or not. The graph config files used are available in graphs config folder.
 
-# Multi-threaded Implementation
-## Threads
-Three threads are being used in our application:
-1. Receiver Thread: It just receives a packet from the UDP socket and enqueues it in the common data structure
-2. Main/Processing Thread: Initially it initializes the application and once it is done with it, it acts as a thread to purely process the messages received.
-3. Periodic Update Thread: This thread sends the periodic advertisement to its neighbours and decrements the TTL.
-## Common Data Structure
-A queue of following structure is used for storing the messages received:
-````````````````
-typedef struct QueueNode {
-//message received
-char *msg;
-//ip from which the message was received
-char *from;
-//next node
-struct QueueNode *next;
-} QueueNode;
-````````````````
-##Mutex
-Two mutex are used in our implementation:
+IP addresses of the nodes have been used as the destinations in the forwarding tables, and in the update messages. 
 
-1. For limiting access to the shared queue
-    The mutex lock is used while enqueuing from the receiving thread and while dequeing from the message processing thread, so as to keep the data structure consistent
-2. For limiting acess to the routing table
-    The mutex lock is used while making changes in the routing table, i.e. during executing distance vector/bellman ford algo. As well as when the advertisements are being sent to the neighbour. This is to avoid sending inconsistent data to the neighbours
+Though RIP protocol supports both request and update messages, herein only periodic updates with update messages is supported. 
 
-##Counting Semaphore
-A counting semaphore is used to avoid busy waiting in the message processing thread. For every message received, signal() is invoked on the semaphore. Before processing any message in the message processing thread, wait() is invoked on the semaphore. This ensures the minimal wastage of CPU cycles.
+The nodes within the network use UDP to send update messages. Update message contains a list of IP addresses, and a corresponding cost for reaching each IP address. After receiving update messages from its neighbors, a router will use the Bellman-Ford algorithm to update its routing table. If the router updates any costs in its table, it will send an update message to its immediate neighbors. 
+
+
+Following parameters are taken as command line arguments:
+1.	config-file : name of the config file, which should be in the same folder from where the program is being invocated
+
+2.	Port number: identifies the port that routing application will use to communicate
+
+3.	default-ttl: default time-to-live value for the records in routing table
+
+4.	default-infinity: Infinity is the default value for indicating that a node is not reachable
+
+5.	update-period: Indicates the default frequency for sending update messages
+
+6.	split-horizon (0 or 1): Boolean variable which indicates whether split horizon is to be used when advertising costs to neighbors
+Invocation format: <config-file> <port-no> <default-ttl> <default-infinity> <update-period> <split-horizon (0 or 1)>
+Example: 
+./DV config 65528 90 16 30 0
+
+Separate threads are used for:
+* receiving update messages from neighbors 
+* processing updated messages and thus update the graph and routing table
+* sending periodic update messages
+
+[Implementation Details](https://github.com/sid4/distributed-async-dv/wiki/Implementation-Details)
